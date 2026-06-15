@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brick Business Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body class="bg-light">
+    <div class="container-fluid px-3 py-4">
+      <div id="authScreen" class="row justify-content-center align-items-center min-vh-100" style="display:none">
+        <div class="col-md-5 col-lg-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="card-title mb-4 text-center">Brick Business Tracker</h2>
+              <div id="authTabs">
+                <ul class="nav nav-tabs mb-3">
+                  <li class="nav-item"><a class="nav-link active" href="#" id="loginTab">Login</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#" id="registerTab">Register</a></li>
+                </ul>
+                <form id="loginForm">
+                  <div class="mb-3"><input class="form-control" type="text" id="loginUser" placeholder="Username" required></div>
+                  <div class="mb-3"><input class="form-control" type="password" id="loginPass" placeholder="Password" required></div>
+                  <button class="btn btn-primary w-100">Login</button>
+                </form>
+                <form id="registerForm" style="display:none">
+                  <div class="mb-3"><input class="form-control" type="text" id="regUser" placeholder="Username" required></div>
+                  <div class="mb-3"><input class="form-control" type="password" id="regPass" placeholder="Password" required></div>
+                  <button class="btn btn-success w-100">Register</button>
+                </form>
+                <div id="registerHint" class="mt-3 text-muted small"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="appScreen" style="display:none">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-4 gap-2">
+          <div>
+            <h1 class="mb-1">Brick Business Tracker</h1>
+            <p class="text-muted mb-0">BIG BRICK BUSINESS.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary" id="backToDashboardBtn" style="display:none">Dashboard</button>
+            <button class="btn btn-outline-danger" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <div id="dashboardScreen" style="display:none">
+          <div class="card filter-card mb-4">
+            <div class="card-body">
+              <h5 class="card-title">📊 Filter by Date Range</h5>
+              <div class="row g-2 align-items-end">
+                <div class="col-auto">
+                  <label class="form-label mb-1">Period</label>
+                  <select class="form-select" id="filterPeriod">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="7days">Last 7 Days</option>
+                    <option value="30days">Last 30 Days</option>
+                    <option value="month">This Month</option>
+                    <option value="year">This Year</option>
+                    <option value="custom">Custom Date</option>
+                  </select>
+                </div>
+                <div class="col-auto" id="customDateRange" style="display:none">
+                  <label class="form-label mb-1">From</label>
+                  <input class="form-control" type="date" id="filterFromDate">
+                </div>
+                <div class="col-auto" id="customDateRangeTo" style="display:none">
+                  <label class="form-label mb-1">To</label>
+                  <input class="form-control" type="date" id="filterToDate">
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary" id="applyFilterBtn">✨ Apply Filter</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <h5 class="card-title">📈 Chart Options</h5>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input chart-toggle" type="checkbox" id="showSales" checked>
+                    <label class="form-check-label" for="showSales">💰 Show Sales</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input chart-toggle" type="checkbox" id="showExpenses" checked>
+                    <label class="form-check-label" for="showExpenses">💸 Show Expenses</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+              <div class="card shadow-sm chart-container">
+                <div class="card-body">
+                  <h5 class="card-title">📊 Daily Trend (Histogram)</h5>
+                  <canvas id="trendChart" height="80"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card shadow-sm chart-container">
+                <div class="card-body">
+                  <h5 class="card-title">🥧 Sales vs Expenses (Pie)</h5>
+                  <canvas id="pieChart" height="80"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                  <span class="stat-label">💵 Total Sales</span>
+                  <div class="stat-value" id="dashSales">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                  <span class="stat-label">💳 Total Expenses</span>
+                  <div class="stat-value" id="dashExpenses">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100 profit-card" id="profitLossCard">
+                <div class="card-body text-center">
+                  <span class="stat-label" id="profitLossTitle">📈 Profit</span>
+                  <div class="stat-value" id="dashProfit">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                  <span class="stat-label">📋 Total Debts</span>
+                  <div class="stat-value" id="dashDebts">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                  <span class="stat-label">🎁 Total Credits</span>
+                  <div class="stat-value" id="dashCredits">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100">
+                <div class="card-body d-flex flex-column gap-2">
+                  <h5 class="card-title mb-0">⚙️ Actions</h5>
+                  <button class="btn btn-primary w-100" id="goToEntryBtn">📝 Data Entry</button>
+                  <button class="btn btn-outline-success w-100" id="exportReportBtn">📥 Export Report</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminUsersPanel" class="row mt-4" style="display:none">
+            <div class="col-12">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Admin User Management</h5>
+                    <button class="btn btn-sm btn-success" id="showAddUserFormBtn">Add User</button>
+                  </div>
+                  <div id="addUserForm" style="display:none" class="mb-3">
+                    <div class="row g-2">
+                      <div class="col-md-4"><input class="form-control" id="newUserName" placeholder="Username"></div>
+                      <div class="col-md-4"><input class="form-control" type="password" id="newUserPass" placeholder="Password"></div>
+                      <div class="col-md-3">
+                        <select class="form-select" id="newUserRole">
+                          <option value="user">User</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </div>
+                      <div class="col-md-1 d-grid"><button class="btn btn-primary" id="createUserBtn">Add</button></div>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle mb-0">
+                      <thead>
+                        <tr><th>Username</th><th>Role</th><th>Action</th></tr>
+                      </thead>
+                      <tbody id="userList"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="entryScreen" style="display:none">
+          <div class="row g-3">
+            <div class="col-lg-3 col-md-6">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Add Sale</h5>
+                  <form id="saleForm">
+                    <div class="mb-2"><input class="form-control" type="date" id="saleDate" required></div>
+                    <div class="mb-2"><input class="form-control" type="number" id="quantity" placeholder="Quantity" required></div>
+                    <div class="mb-2"><input class="form-control" type="number" step="0.01" id="price" placeholder="Price per unit (TSH)" required></div>
+                    <div class="mb-2"><input class="form-control" id="saleNote" placeholder="Note"></div>
+                    <button class="btn btn-primary w-100">Add Sale</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Add Expense</h5>
+                  <form id="expenseForm">
+                    <div class="mb-2"><input class="form-control" type="date" id="expDate" required></div>
+                    <div class="mb-2"><input class="form-control" type="number" step="0.01" id="expAmount" placeholder="Amount (TSH)" required></div>
+                    <div class="mb-2"><input class="form-control" id="expCat" placeholder="Category"></div>
+                    <div class="mb-2"><input class="form-control" id="expNote" placeholder="Note"></div>
+                    <button class="btn btn-warning w-100">Add Expense</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Add Capital</h5>
+                  <form id="capForm">
+                    <div class="mb-2"><input class="form-control" type="date" id="capDate" required></div>
+                    <div class="mb-2"><input class="form-control" type="number" step="0.01" id="capAmount" placeholder="Amount (TSH)" required></div>
+                    <div class="mb-2"><input class="form-control" id="capNote" placeholder="Note"></div>
+                    <button class="btn btn-success w-100">Add Capital</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Add Debt</h5>
+                  <form id="debtForm">
+                    <div class="mb-2"><input class="form-control" type="date" id="debtDate" required></div>
+                    <div class="mb-2"><input class="form-control" type="number" step="0.01" id="debtAmount" placeholder="Amount (TSH)" required></div>
+                    <div class="mb-2"><input class="form-control" id="debtCreditor" placeholder="Creditor" required></div>
+                    <div class="mb-2"><input class="form-control" id="debtNote" placeholder="Note"></div>
+                    <button class="btn btn-danger w-100">Add Debt</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-3">
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Add Customer Credit</h5>
+                  <form id="creditForm">
+                    <div class="mb-2"><input class="form-control" type="date" id="creditDate" required></div>
+                    <div class="mb-2"><input class="form-control" type="number" step="0.01" id="creditAmount" placeholder="Amount (TSH)" required></div>
+                    <div class="mb-2"><input class="form-control" id="creditCustomer" placeholder="Customer Name" required></div>
+                    <div class="mb-2"><input class="form-control" id="creditNote" placeholder="Note"></div>
+                    <button class="btn btn-info w-100">Add Credit</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Quick Summary</h5>
+                  <ul class="list-group list-group-flush" id="summaryList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-3">
+            <div class="col-lg-6">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Recent Sales</h5>
+                  <ul class="list-group list-group-flush" id="salesList"></ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Recent Expenses</h5>
+                  <ul class="list-group list-group-flush" id="expensesList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-3">
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Recent Debts</h5>
+                  <ul class="list-group list-group-flush" id="debtsList"></ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Recent Credits</h5>
+                  <ul class="list-group list-group-flush" id="creditsList"></ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5>Capital Entries</h5>
+                  <ul class="list-group list-group-flush" id="capitalList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
